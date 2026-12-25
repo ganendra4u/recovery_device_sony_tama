@@ -24,3 +24,6 @@
 
 # Read SMB2 capacity and charging status directly from /sys/class/power_supply/battery.
 TW_USE_LEGACY_BATTERY_SERVICES := true
+
+# OrangeFox maintainer
+OF_MAINTAINER ?= Ganendra4u

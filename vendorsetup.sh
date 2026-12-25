@@ -1,1 +1,2 @@
 export ALLOW_MISSING_DEPENDENCIES=true
+export OF_MAINTAINER="${OF_MAINTAINER:-Ganendra4u}"
