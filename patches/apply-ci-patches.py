@@ -55,7 +55,36 @@ def patch_recovery(build_dir: pathlib.Path) -> None:
         'Powered by Ganendra4u!',
     )
 
-    # 2. Install custom maintainer avatar in Settings -> About
+    # 2. Use the device-specific flashlight helper script when present
+    replace_unique(
+        rec / "gui/action.cpp",
+        'int GUIAction::flashlightImpl(std::string arg __unused)\n'
+        '{\n'
+        '    string enable_flash;\n'
+        '    DataManager::GetValue(OF_FLASHLIGHT_ENABLE_STR, enable_flash);\n'
+        '    if (enable_flash == "1") {\n',
+        'int GUIAction::flashlightImpl(std::string arg __unused)\n'
+        '{\n'
+        '    string enable_flash;\n'
+        '    DataManager::GetValue(OF_FLASHLIGHT_ENABLE_STR, enable_flash);\n'
+        '    if (enable_flash == "1") {\n'
+        '\t\tconst std::string fl_script = "/system/bin/fox_flashlight.sh";\n'
+        '\t\tif (TWFunc::Path_Exists(fl_script)) {\n'
+        '\t\t\tstd::string fl_used;\n'
+        '\t\t\tDataManager::GetValue("of_flash_on", fl_used);\n'
+        '\t\t\tif (fl_used == "1") {\n'
+        '\t\t\t\tTWFunc::RunFoxScript(fl_script, "off");\n'
+        '\t\t\t\tDataManager::SetValue("of_flash_on", "0");\n'
+        '\t\t\t} else {\n'
+        '\t\t\t\tTWFunc::RunFoxScript(fl_script, "on");\n'
+        '\t\t\t\tDataManager::SetValue("of_flash_on", "1");\n'
+        '\t\t\t}\n'
+        '\t\t\treturn 0;\n'
+        '\t\t}\n',
+        'fox_flashlight.sh',
+    )
+
+    # 3. Install custom maintainer avatar in Settings -> About
     avatar_src = pathlib.Path(__file__).resolve().parent / "maintainer.png"
     avatar_dst = rec / "gui/theme/portrait_hdpi/images/Default/About/maintainer.png"
     if not avatar_src.is_file():
